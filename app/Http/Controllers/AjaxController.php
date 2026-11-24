@@ -170,7 +170,8 @@ class AjaxController extends Controller
             ->leftJoin('tbl_cliente AS cli', 'com.id_cliente', 'cli.id_cliente')
             ->leftJoin('tbl_reg_comercial AS rgc', 'com.id_comercial', 'rgc.id_comercial')
             ->leftJoin('tbl_clientes_vd AS cvd', 'com.id_cliente_vd', 'cvd.id_cliente_vd')
-            ->select('com.id_comercial', DB::raw('CONCAT(com.en_ruta, com.despachado) AS estado'), 'com.latitud', 'com.longitud', DB::raw('date(com.fecha_ingreso) AS fecha_ingreso'), 'cli.nombre_cliente', 'com.nombre_cliente_vd', DB::raw('SUM(rgc.total) AS total_pedido'))
+            ->leftJoin('tbl_usuario AS usu', 'com.id_usuario', 'usu.id_usuario')
+            ->select('com.id_comercial', DB::raw('CONCAT(com.en_ruta, com.despachado) AS estado'), 'com.latitud', 'com.longitud', DB::raw('date(com.fecha_ingreso) AS fecha_ingreso'), 'cli.nombre_cliente', 'com.nombre_cliente_vd', 'usu.codigo_vendedor', DB::raw('SUM(rgc.total) AS total_pedido'))
             ->where('com.cop', $usuario->cop)
             ->where('com.estado', 1)
             ->when($estado, function($query) use ($estado){
@@ -187,7 +188,7 @@ class AjaxController extends Controller
                 }
             })
             ->whereBetween(DB::raw('date(com.fecha_ingreso)'), [$inicio, $fin])
-            ->groupBy('com.id_comercial', 'com.fecha_ingreso', 'com.en_ruta', 'com.despachado', 'com.latitud', 'com.longitud', 'cli.nombre_cliente', 'com.nombre_cliente_vd')
+            ->groupBy('com.id_comercial', 'com.fecha_ingreso', 'com.en_ruta', 'com.despachado', 'com.latitud', 'com.longitud', 'cli.nombre_cliente', 'com.nombre_cliente_vd', 'usu.codigo_vendedor')
             ->orderBy('com.fecha_ingreso', 'desc')
             // ->dd();
             ->get();

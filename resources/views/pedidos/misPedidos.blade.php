@@ -3,6 +3,31 @@
 @section('styles')
     <link rel="stylesheet" href="{{ asset('vendor/datatables/datatables.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/datatables/Responsive-2.2.6/css/responsive.dataTables.min.css') }}">
+    <style>
+        /* Filtros: misma separación entre filas y columnas en todos los tamaños */
+        .filtros-pedidos {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        .filtros-pedidos #buscar_pedidos {
+            height: 45px;
+            margin: 0;
+        }
+
+        @media (min-width: 601px) {
+            .filtros-pedidos {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1201px) {
+            .filtros-pedidos {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -31,8 +56,8 @@
             <div class="col s12 l8 xl9">
                 <div class="card mb-0">
                     <div class="card-content">
-                        <div class="row mb-0">
-                            <div class="col s12 m4 xl5">
+                        <div class="filtros-pedidos">
+                            <div>
                                 <label class="mdc-text-field mdc-text-field--outlined mdc-text-field--filled mdc-text-field--label-floating mdc-text-field--dense">
                                     <input type="date" class="mdc-text-field__input" aria-labelledby="lbl_fecha_inicial" id="fecha_inicial" value="{{ date('Y-m-d',(strtotime ( '-1 day' , strtotime ( $hoy)))) }}">
                                     <span class="mdc-notched-outline">
@@ -44,7 +69,7 @@
                                     </span>
                                 </label>
                             </div>
-                            <div class="col s12 m4 xl5 mt-1-s">
+                            <div>
                                 <label class="mdc-text-field mdc-text-field--outlined mdc-text-field--filled mdc-text-field--label-floating mdc-text-field--dense">
                                     <input type="date" class="mdc-text-field__input" aria-labelledby="lbl_fecha_final" id="fecha_final" value="{{ $hoy->toDateString() }}">
                                     <span class="mdc-notched-outline">
@@ -56,7 +81,7 @@
                                     </span>
                                 </label>
                             </div>
-                            <div class="col s12 m4 xl5 mt-1-s">
+                            <div>
                                 <div class="mdc-select mdc-select--outlined mdc-select--dense full-width" id="mdc-select-estado">
                                     <div class="mdc-select__anchor" aria-labelledby="estado-select-label">
                                         <input type="hidden" name="estado" id="estado" class="mdc-select__input-value" value="">
@@ -98,7 +123,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col s12 m4 xl2 mt-1">
+                            <div>
                                 <button class="mdc-button mdc-button--raised mdc-button--x-large full-width" id="buscar_pedidos" type="button">
                                     <span class="mdc-button__label mr-1">Buscar</span>
                                     <i class="fas fa-search send"></i>
@@ -163,6 +188,7 @@
                                     <th>N° Orden</th>
                                     <th>Estado</th>
                                     <th>Fecha</th>
+                                    <th>Vendedor</th>
                                     <th>Cliente</th>
                                     <th>Valor</th>
                                     <th></th>
@@ -349,6 +375,11 @@
                             {
                                 title: 'Fecha',
                                 data: 'fecha_ingreso'
+                            },
+                            {
+                                title: 'Vendedor',
+                                data: 'codigo_vendedor',
+                                defaultContent: ''
                             },
                             {
                                 title: 'Cliente',
