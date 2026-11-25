@@ -487,6 +487,11 @@ class PedidosController extends Controller
             $pedido->orden_compra = '';
         }
 
+        // Si se borra el orden de entrega llega null y la columna es NOT NULL
+        if (!$pedido->orden) {
+            $pedido->orden = 0;
+        }
+
         $pedido->estado = 1;
 
         if ($usuario->nivel == 'u_ventadirecta') {
