@@ -238,18 +238,18 @@ class PedidosController extends Controller
                             $registro->descuento = 0;
                             $registro->totald = 0;
                             if ($registro->valor_kg > 0 && $registro->valor_un > 0 && $registro->valor_kg != 99999 && $registro->valor_un != 99999) {
-                                if ($producto->pivot->venta_por == 'UN') {
-                                    $registro->venta_por = 'UN';
+                                if ($this->esVentaPorUnidad($producto->pivot->venta_por)) {
+                                    $registro->venta_por = 'UND';
                                     $registro->total = $registro->valor_un * $registro->unidades;
                                 } else {
-                                    $registro->venta_por = 'KG';
+                                    $registro->venta_por = 'KIL';
                                     $registro->total = $registro->valor_kg * $registro->peso;
                                 }
                             } elseif ($registro->valor_kg > 0 && $registro->valor_kg != 99999) {
-                                $registro->venta_por = 'KG';
+                                $registro->venta_por = 'KIL';
                                 $registro->total = $registro->valor_kg * $registro->peso;
                             } else {
-                                $registro->venta_por = 'UN';
+                                $registro->venta_por = 'UND';
                                 $registro->total = $registro->valor_un * $registro->unidades;
                             }
                             $registro->save();
@@ -511,6 +511,14 @@ class PedidosController extends Controller
     }
 
     /**
+     * venta_por por unidad: UND (actual) o UN (pedidos anteriores al cambio de códigos).
+     */
+    private function esVentaPorUnidad($ventaPor)
+    {
+        return in_array(trim((string) $ventaPor), ['UND', 'UN']);
+    }
+
+    /**
      * Indica si el usuario ya tiene otro pedido el mismo día (fecha_ingreso) con ese orden de entrega.
      * Orden 0 significa "sin orden de entrega" y no se valida.
      */
@@ -578,7 +586,7 @@ class PedidosController extends Controller
         // Les quito el descuento
         foreach ($productos as $index => $producto) {
             $nuevaData = [
-                'total' => ($producto->pivot->venta_por == 'UN' || $producto->pivot->venta_por == 'UN ') ? $producto->pivot->unidades * $producto->pivot->valor_un : $producto->pivot->peso * $producto->pivot->valor_kg,
+                'total' => $this->esVentaPorUnidad($producto->pivot->venta_por) ? $producto->pivot->unidades * $producto->pivot->valor_un : $producto->pivot->peso * $producto->pivot->valor_kg,
                 'totald' => 0,
                 'descuento' => 0
             ];
@@ -602,7 +610,7 @@ class PedidosController extends Controller
             $nuevaData = [
                 'total' => $producto->pivot->total - $totald,
                 'totald' => $totald,
-                'descuento' => ($producto->pivot->venta_por == 'UN' || $producto->pivot->venta_por == 'UN ') ? ($producto->pivot->valor_un * $producto->porcentaje / 100) : ($producto->pivot->valor_kg * $producto->porcentaje / 100)
+                'descuento' => $this->esVentaPorUnidad($producto->pivot->venta_por) ? ($producto->pivot->valor_un * $producto->porcentaje / 100) : ($producto->pivot->valor_kg * $producto->porcentaje / 100)
             ];
             DB::table('tbl_reg_comercial')->where('id_reg_comercial', $producto->pivot->id_reg_comercial)->update($nuevaData);
         }

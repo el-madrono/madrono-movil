@@ -977,9 +977,9 @@
                         $('#valor_kg_add input').val($('#valor_kg_add input').attr('max'));
                     }
 
-                    if (selectUnmed.value == 'KG' || selectUnmed.value == 'KG ') {
+                    if (selectUnmed.value == 'KIL' || selectUnmed.value == 'KIL ') {
                         // console.log(productoPorAgregar);
-                        productoPorAgregar.undmed = 'KG';
+                        productoPorAgregar.undmed = 'KIL';
                         productoPorAgregar.peso = $('#cant_kg_producto_add input').val();
                         productoPorAgregar.precio_unidad_inventario = $('#valor_kg_add input').val();
                         productoPorAgregar.total = parseFloat((productoPorAgregar.peso * productoPorAgregar.precio_unidad_inventario).toFixed(numDecimales));
@@ -1011,8 +1011,8 @@
                 // Recalcular los kilogrmamos y el subtotal del producto al cambiar el factor
                 $('#cant_fa_producto_add input').change(function(){
                     console.log($('#cant_fa_producto_add input').val());
-                    if (selectUnmed.value == 'KG' || selectUnmed.value == 'KG ') {
-                        productoPorAgregar.undmed = 'KG';
+                    if (selectUnmed.value == 'KIL' || selectUnmed.value == 'KIL ') {
+                        productoPorAgregar.undmed = 'KIL';
                         productoPorAgregar.peso = parseFloat(($('#cant_fa_producto_add input').val() * $('#cant_un_producto_add input').val()).toFixed(2));
                         productoPorAgregar.total = parseFloat((productoPorAgregar.peso * productoPorAgregar.precio_unidad_inventario).toFixed(numDecimales));
                         $('#cant_kg_producto_add input').val(productoPorAgregar.peso);
@@ -1034,8 +1034,8 @@
                     calcularTotal();
                 }
                 @if ($empresa->nombre == 'San Marino')
-                    if (selectUnmed.value == 'KG' || selectUnmed.value == 'KG ') {
-                        productoPorAgregar.undmed = 'KG';
+                    if (selectUnmed.value == 'KIL' || selectUnmed.value == 'KIL ') {
+                        productoPorAgregar.undmed = 'KIL';
                         productoPorAgregar.peso = parseFloat(($('#cant_fa_producto_add input').val() * $('#cant_un_producto_add input').val()).toFixed(2));
                         productoPorAgregar.total = parseFloat((productoPorAgregar.peso * productoPorAgregar.precio_unidad_inventario).toFixed(numDecimales));
                         $('#cant_kg_producto_add input').val(productoPorAgregar.peso);
@@ -1278,12 +1278,20 @@
                 }
             });
 
+            // Pedidos viejos guardaron UN/KG; el select y tbl_producto usan UND/KIL
+            function normalizarUnmed(valor) {
+                valor = (valor || '').trim();
+                if (valor == 'UN') return 'UND';
+                if (valor == 'KG') return 'KIL';
+                return valor;
+            }
+
             // Editar un producto del pedido
             $('#productos').on('click', '.editar-producto', function(){
                 let index = $(this).data('index');
                 let producto = productosPedido[index];
                 productoPorAgregar = producto;
-                productoPorAgregar.undmed = producto.pivot.venta_por;
+                productoPorAgregar.undmed = normalizarUnmed(producto.pivot.venta_por);
                 productoPorAgregar.precio_unidad_empaque = producto.pivot.valor_un;
                 productoPorAgregar.precio_unidad_inventario = producto.pivot.valor_kg;
                 productoPorAgregar.subtotal = producto.pivot.total;
@@ -1504,7 +1512,7 @@
                             data: 'pivot',
                             className: 'right-align nowrap',
                             render: function(data, type, row){
-                                if (data['venta_por'] == 'UN') {
+                                if (normalizarUnmed(data['venta_por']) == 'UND') {
                                     return '$ ' + numeroMiles(data['valor_un'].toFixed(numDecimales));
                                 } else {
                                     return '$ ' + numeroMiles(data['valor_kg'].toFixed(numDecimales));
@@ -1783,7 +1791,7 @@
                         const element = productoPorAgregar.rangos[index];
                         @if ($empresa->nombre == 'San Marino')
 
-                            if (selectUnmed.value == 'KG' || selectUnmed.value == 'KG ')
+                            if (selectUnmed.value == 'KIL' || selectUnmed.value == 'KIL ')
                             {
                                 if(index == 0) // comprueba que sea la primer iteracion.
                                 {
@@ -1869,7 +1877,7 @@
 
                         @else
 
-                        if (selectUnmed.value == 'KG' || selectUnmed.value == 'KG ') {
+                        if (selectUnmed.value == 'KIL' || selectUnmed.value == 'KIL ') {
                             if (element.pivot.cantidad_kg && $('#cant_kg_producto_add input').val() <= element.pivot.cantidad_kg) {
                                     // console.log('kg: ' + $('#cant_kg_producto_add input').val());
                                     // console.log(element);
@@ -1902,7 +1910,7 @@
                 }
                 $('#dcto_producto_add input').val(porcentajeDescuento);
                 @if ($empresa->nombre == 'San Marino')
-                    if(productoPorAgregar.undmed == "KG")
+                    if(productoPorAgregar.undmed == "KIL")
                     {
                         productoPorAgregar.totald = parseFloat(((productoPorAgregar.peso * porcentajeDescuento)).toFixed(numDecimales));
                     } else {
@@ -2102,7 +2110,7 @@
                 productoPorAgregar.totald = producto.pivot.totald;
                 productoPorAgregar.valorIva = producto.pivot.valor_iva;
                 productoPorAgregar.total = producto.pivot.total + producto.pivot.totald;
-                productoPorAgregar.undmed = producto.pivot.venta_por.replace(' ', '');
+                productoPorAgregar.undmed = normalizarUnmed(producto.pivot.venta_por);
                 productoPorAgregar.minimocant = producto.minimocant;
                 @if ($empresa->nombre == "Cadasa")
                     $('#valor_kg_add input').val(numeroMiles(productoPorAgregar.precio_unidad_inventario.toFixed(numDecimales)));
@@ -2121,10 +2129,10 @@
                     $('#valor_un_add_mv').text(numeroMiles(producto.pivot.valor_un.toFixed(numDecimales)));
                 @endif
                 if(producto.pivot.valor_kg > 1 && producto.pivot.valor_un > 1) {
-                    productoPorAgregar.undmed = producto.pivot.venta_por.replace(' ', '');
+                    productoPorAgregar.undmed = normalizarUnmed(producto.pivot.venta_por);
                     $('#unmed_producto_add_kg').removeClass('mdc-list-item--disabled').removeAttr('aria-disabled');
                     $('#unmed_producto_add_un').removeClass('mdc-list-item--disabled').removeAttr('aria-disabled');
-                    if (productoPorAgregar.undmed == 'KG') {
+                    if (productoPorAgregar.undmed == 'KIL') {
                         $('#cant_kg_producto_add input').removeAttr('readonly');
                         @if ($empresa->nombre == "Cadasa")
                             $('#valor_kg_add input').removeAttr('readonly');
@@ -2138,7 +2146,7 @@
                         $('#cant_kg_producto_add input').attr('readonly', 'readonly');
                     }
                 } else if (producto.pivot.valor_kg > 1) {
-                    productoPorAgregar.undmed = 'KG';
+                    productoPorAgregar.undmed = 'KIL';
                     $('#unmed_producto_add_kg').removeClass('mdc-list-item--disabled').removeAttr('aria-disabled');
                     $('#unmed_producto_add_un').addClass('mdc-list-item--disabled').attr('aria-disabled', true);
                     $('#cant_kg_producto_add input').removeAttr('readonly');
@@ -2151,7 +2159,7 @@
                         $('#cant_fa_producto_add input').attr('readonly', 'readonly');
                     @endif
                 } else {
-                    productoPorAgregar.undmed = 'UN';
+                    productoPorAgregar.undmed = 'UND';
                     $('#unmed_producto_add_un').removeClass('mdc-list-item--disabled').removeAttr('aria-disabled');
                     $('#unmed_producto_add_kg').addClass('mdc-list-item--disabled').attr('aria-disabled', true);
                     if (productoPorAgregar.peso_unidad > 0.01) {
@@ -2226,7 +2234,7 @@
                     $('#codigo_producto_lista_descuento').text(productoPorAgregar.codigo);
                     $('#nombre_producto_lista_descuento').text(productoPorAgregar.nombre);
                     $('#undmed_producto_lista_descuento').text(selectUnmed.value);
-                    if (selectUnmed.value == 'KG' || selectUnmed.value == 'KG ') {
+                    if (selectUnmed.value == 'KIL' || selectUnmed.value == 'KIL ') {
                         $('#cantidad_producto_lista_descuento').text($('#cant_kg_producto_add input').val());
                     } else {
                         $('#cantidad_producto_lista_descuento').text($('#cant_un_producto_add input').val());
