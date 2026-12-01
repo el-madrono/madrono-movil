@@ -20,7 +20,7 @@
             <br>
             @endif
             <div style="width: 100%; text-align: center">
-                <b>AVÍCOLA EL MADROÑO S.A.</b>
+                <b>{{ $razonsocial }}</b>
             </div>
             <div style="width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap;">
                 <b>PRODUCTO: {{ $referencia }}&emsp;{{ $descripcion }}</b>
