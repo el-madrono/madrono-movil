@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\TblCentDist;
 use App\Models\TblEmpresa;
 use Carbon\Carbon;
-use CodeItNow\BarcodeBundle\Utils\QrCode;
+use App\Support\QrPng;
 use Dompdf\Dompdf;
 use PDF;
 
@@ -386,15 +386,7 @@ class GuiasController extends Controller
         $guia->OBSERVAC = $planilla->OBSERVAC1;
 
 
-        $qrCode = new QrCode();
-
-        $qrCode->setText('PLACA: ' . trim($guia->PLACA) . ' - CLIENTE: ' . preg_replace("/[^A-Za-z0-9 ]/", '',iconv('UTF-8', 'ASCII//TRANSLIT', trim($guia->NOMCLIENTE))) . ' - NIT: ' . trim($guia->NIT) . ' - DOCUMENTO:' . trim($guia->DCTO) . ' - FECHA:' . Carbon::parse($guia->FECHASAL)->format('d/m/Y'))
-            ->setSize(70)
-            ->setPadding(0)
-            ->setErrorCorrection('high')
-            ->setForegroundColor(array('r' => 0, 'g' => 0, 'b' => 0, 'a' => 0))
-            ->setBackgroundColor(array('r' => 255, 'g' => 255, 'b' => 255, 'a' => 0))
-            ->setImageType(QrCode::IMAGE_TYPE_PNG);
+        $qrCode = new QrPng('PLACA: ' . trim($guia->PLACA) . ' - CLIENTE: ' . preg_replace("/[^A-Za-z0-9 ]/", '',iconv('UTF-8', 'ASCII//TRANSLIT', trim($guia->NOMCLIENTE))) . ' - NIT: ' . trim($guia->NIT) . ' - DOCUMENTO:' . trim($guia->DCTO) . ' - FECHA:' . Carbon::parse($guia->FECHASAL)->format('d/m/Y'), 70, 'H');
 
         $hoy = Carbon::now();
 
@@ -497,14 +489,7 @@ class GuiasController extends Controller
                 ->get();
             $cop = TblCentDist::whereRaw('cop LIKE "' .$guia->COP. '%"')->first();
             $empresa = TblEmpresa::first();
-            $qrCode = new QrCode();
-            $qrCode->setText('PLACA: ' . trim($guia->PLACA) . ' - CLIENTE: ' . preg_replace("/[^A-Za-z0-9 ]/", '',iconv('UTF-8', 'ASCII//TRANSLIT', trim($guia->NOMCLIENTE))) . ' - NIT: ' . trim($guia->NIT) . ' - DOCUMENTO:' . trim($guia->DCTO) . ' - FECHA:' . Carbon::parse($guia->FECHASAL)->format('d/m/Y'))
-                ->setSize(70)
-                ->setPadding(0)
-                ->setErrorCorrection('high')
-                ->setForegroundColor(array('r' => 0, 'g' => 0, 'b' => 0, 'a' => 0))
-                ->setBackgroundColor(array('r' => 255, 'g' => 255, 'b' => 255, 'a' => 0))
-                ->setImageType(QrCode::IMAGE_TYPE_PNG);
+            $qrCode = new QrPng('PLACA: ' . trim($guia->PLACA) . ' - CLIENTE: ' . preg_replace("/[^A-Za-z0-9 ]/", '',iconv('UTF-8', 'ASCII//TRANSLIT', trim($guia->NOMCLIENTE))) . ' - NIT: ' . trim($guia->NIT) . ' - DOCUMENTO:' . trim($guia->DCTO) . ' - FECHA:' . Carbon::parse($guia->FECHASAL)->format('d/m/Y'), 70, 'H');
 
             // return view('guias.pdf')->with(compact('factura', 'guia', 'cop', 'hoy', 'empresa', 'qrCode'));
 

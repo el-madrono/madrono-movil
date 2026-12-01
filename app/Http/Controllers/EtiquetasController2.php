@@ -3,66 +3,47 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use CodeItNow\BarcodeBundle\Utils\BarcodeGenerator;
+use App\Support\BarcodeGs1128;
 
 class EtiquetasController2 extends Controller
 {
-    public function gs1128() {
-        $token = $_GET['token'];
-        $descripcion = $_GET['descripcion'];
-        $referencia = $_GET['referencia'];
-        $unidades = $_GET['unidades'];
-        $lote = $_GET['lote'];
-        $peso = $_GET['peso'];
-        $f_venc = $_GET['f_venc'];
-        $ean14 = $_GET['ean14'];
+    public function gs1128(Request $request) {
+        $token = $request->query('token');
+        $descripcion = $request->query('descripcion', '');
+        $referencia = $request->query('referencia', '');
+        $unidades = $request->query('unidades', '');
+        $lote = $request->query('lote', '');
+        $peso = $request->query('peso', '');
+        $f_venc = $request->query('f_venc', '');
+        $ean14 = $request->query('ean14', '');
 
         //if ($token == md5('123456')) {
         if ($token == '123456') {
-            $peso_c = explode(".", $peso);
-            if (strlen($peso_c[0]) > 4) {
-                abort(404);
-            }
-            if (strlen($peso_c[1]) > 2) {
-                $peso_c[1] = substr($peso_c[1], 0, 2);
-            }
-            $f_venc = date_create_from_format('d/m/Y', $f_venc);
+            $peso_c = $this->partesPeso($peso, 4, 2);
+            $f_venc = $this->fechaVencimiento($f_venc);
 
             // $cadena = '02' . $ean14 . '3102' . str_pad($peso_c[0], 4, '0', STR_PAD_LEFT) . str_pad($peso_c[1], 2, '0', STR_PAD_RIGHT) . '37'. $unidades . chr(29) . '17' . $f_venc->format('ymd');
 
             $cadena = '02' . $ean14 . '37'. $unidades . chr(29) . '3102' . str_pad($peso_c[0], 4, '0', STR_PAD_LEFT) . str_pad($peso_c[1], 2, '0', STR_PAD_RIGHT) . '17' . $f_venc->format('ymd') . '10' . $lote;
 
 
-            $barcode = new BarcodeGenerator();
-            $barcode->setText($cadena);
-            $barcode->setType(BarcodeGenerator::Gs1128);
-            $barcode->setNoLengthLimit(true);
-            $barcode->setAllowsUnknownIdentifier(true);
-            $barcode->setFontSize(9);
-            $barcode->setScale(1);
-            $code = $barcode->generate();
+            $barcode = new BarcodeGs1128($cadena);
             return view('etiquetas2.gs1128')->with(compact('cadena', 'descripcion', 'referencia', 'unidades', 'lote', 'peso', 'f_venc', 'ean14', 'barcode'));
         } else {
             abort(403);
         }
     }
 
-    public function ean14() {
-        $token = $_GET['token'];
-        $referencia = $_GET['referencia'];
-        $descripcion = $_GET['descripcion'];
-        $prefijo = $_GET['prefijo'];
-        $peso = $_GET['peso'];
+    public function ean14(Request $request) {
+        $token = $request->query('token');
+        $referencia = $request->query('referencia', '');
+        $descripcion = $request->query('descripcion', '');
+        $prefijo = $request->query('prefijo', '');
+        $peso = $request->query('peso', '');
 
         //if ($token == md5('123456')) {
         if ($token == '123456') {
-            $peso_c = explode(".", $peso);
-            if (strlen($peso_c[0]) > 2) {
-                abort(404);
-            }
-            if (strlen($peso_c[1]) > 3) {
-                $peso_c[1] = substr($peso_c[1], 0, 3);
-            }
+            $peso_c = $this->partesPeso($peso, 2, 3);
 
             $cadenaValidar = $prefijo . str_pad($peso_c[0], 2, '0', STR_PAD_LEFT) . str_pad($peso_c[1], 3, '0', STR_PAD_RIGHT);
             $sumatoria = 0;
@@ -85,13 +66,39 @@ class EtiquetasController2 extends Controller
 
             $cadena = '01' . $cadenaValidar . $digitoVerificacion;
 
-            $barcode = new BarcodeGenerator();
-            $barcode->setText($cadena);
-            $barcode->setType(BarcodeGenerator::Gs1128);
-            $barcode->setScale(2);
+            $barcode = new BarcodeGs1128($cadena, 2, 50);
             return view('etiquetas.ean14')->with(compact('cadena', 'descripcion', 'referencia', 'peso', 'prefijo', 'barcode'));
         } else {
             abort(403);
         }
+    }
+
+    /**
+     * Separa el peso en parte entera y decimal ("25", "25.5" o "25,5").
+     * Aborta con 404 si no es numérico o si la parte entera supera los dígitos que admite el código.
+     */
+    private function partesPeso($peso, $maxEnteros, $decimales)
+    {
+        $peso = str_replace(',', '.', trim((string) $peso));
+        if (!preg_match('/^\d+(\.\d*)?$/', $peso)) {
+            abort(404);
+        }
+        $partes = explode('.', $peso);
+        if (strlen($partes[0]) > $maxEnteros) {
+            abort(404);
+        }
+        return [$partes[0], substr($partes[1] ?? '', 0, $decimales)];
+    }
+
+    /** Fecha de vencimiento en d/m/Y (o Ymd); aborta con 404 si no es válida */
+    private function fechaVencimiento($valor)
+    {
+        foreach (['d/m/Y', 'Ymd'] as $formato) {
+            $fecha = \DateTime::createFromFormat('!' . $formato, (string) $valor);
+            if ($fecha && $fecha->format($formato) === $valor) {
+                return $fecha;
+            }
+        }
+        abort(404);
     }
 }

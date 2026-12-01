@@ -147,7 +147,7 @@
                 </table>
             </td>
             <td width="130px" style="text-align: right;">
-                <img src="data:{{ $qrCode->getContentType().';base64,'.$qrCode->generate() }}" alt="">
+                <img src="data:{{ $qrCode->getContentType().';base64,'.$qrCode->generate() }}" width="{{ $qrCode->tamano() }}" height="{{ $qrCode->tamano() }}" alt="">
             </td>
         </tr>
     </table>

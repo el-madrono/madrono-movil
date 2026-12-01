@@ -112,7 +112,7 @@
                 <h3 style="font-size: 20px;">GUÍA DE TRANSPORTE</h3>
                 <h3 style="font-size: 15px;">FACTURA N° {{ mb_strtoupper($factura) }}</h3>
             </th>
-            <th class="center" rowspan="2"><img src="data:{{ $qrCode->getContentType().';base64,'.$qrCode->generate() }}" alt=""></th>
+            <th class="center" rowspan="2"><img src="data:{{ $qrCode->getContentType().';base64,'.$qrCode->generate() }}" width="{{ $qrCode->tamano() }}" height="{{ $qrCode->tamano() }}" alt=""></th>
         </tr>
         <tr>
             <td class="center" style="vertical-align: top; padding-top: 5px;">

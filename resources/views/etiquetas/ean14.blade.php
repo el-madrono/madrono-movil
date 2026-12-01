@@ -35,6 +35,7 @@
             <br>
             <div style="width: 100%; text-align:center;">
                 <img src="data:image/png;base64,{{ $barcode->generate() }}" />
+                <div style="font-size: 9px; letter-spacing: 0.5px;">{{ $barcode->texto() }}</div>
             </div>
         </div>
     </body>
