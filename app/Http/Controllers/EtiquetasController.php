@@ -16,6 +16,7 @@ class EtiquetasController extends Controller
         $peso = $request->query('peso', '');
         $f_venc = $request->query('f_venc', '');
         $ean14 = $request->query('ean14', '');
+        $ubicacion = trim((string) $request->query('ubicacion', '')); // Opcional: si viene, se muestra en la etiqueta
 
         //if ($token == md5('123456')) {
         if ($token == '123456') {
@@ -24,7 +25,7 @@ class EtiquetasController extends Controller
             $cadena = '02' . $ean14 . '3102' . str_pad($peso_c[0], 4, '0', STR_PAD_LEFT) . str_pad($peso_c[1], 2, '0', STR_PAD_RIGHT) . '37'. $unidades . chr(29) . '17' . $f_venc->format('ymd');
             
             $barcode = new BarcodeGs1128($cadena);
-            return view('etiquetas.gs1128')->with(compact('cadena', 'descripcion', 'referencia', 'unidades', 'lote', 'peso', 'f_venc', 'ean14', 'barcode'));
+            return view('etiquetas.gs1128')->with(compact('cadena', 'descripcion', 'referencia', 'unidades', 'lote', 'peso', 'f_venc', 'ean14', 'barcode', 'ubicacion'));
         } else {
             abort(403);
         }

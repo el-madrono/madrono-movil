@@ -15,13 +15,21 @@
         <div style="width: 8.5cm; margin-left: 0.75cm;">
             <br>
             <br>
+            {{-- Con ubicación se quita un salto para que la etiqueta conserve el mismo alto --}}
+            @if ($ubicacion === '')
             <br>
+            @endif
             <div style="width: 100%; text-align: center">
                 <b>AVÍCOLA EL MADROÑO S.A.</b>
             </div>
             <div style="width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap;">
                 <b>PRODUCTO: {{ $referencia }}&emsp;{{ $descripcion }}</b>
             </div>
+            @if ($ubicacion !== '')
+            <div style="width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap;">
+                <b>UBICACIÓN: {{ $ubicacion }}</b>
+            </div>
+            @endif
             <div style="width: 100%; display: inline-flex">
                 <div style="width: 27%;">
                     <b>Peso Neto:</b>
