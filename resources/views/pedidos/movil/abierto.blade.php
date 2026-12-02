@@ -1940,7 +1940,7 @@
                 $('#dcto_producto_add').removeClass('mdc-text-field--disabled');
                 $('#dcto_producto_add input').removeAttr('disabled');
                 $('#quitar_producto_lista').removeAttr('disabled');
-                @if ($pedido->cliente->listaPrecio->promocion && in_array($usuario->nivel, ['u_movil_especial', 'u_movil']))
+                @if ($pedido->cliente->listaPrecio->promocion && in_array($usuario->nivel, ['u_movil_especial', 'u_movil', 'u_administrador']))
                     $('#obsequio').removeAttr('disabled');
                 @endif
                 selectUnmed.disabled = false;
