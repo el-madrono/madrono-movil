@@ -28,14 +28,14 @@ class EtiquetasController extends Controller
             $f_venc = $this->fechaVencimiento($f_venc);
 
             if ($ubicacion !== '') {
-                // "90" + referencia(10) + peso(6, 3 enteros y 3 decimales) + unidades(6) + lote(5) + consecutivo(10)
+                // "90" + referencia(10) + peso(6, 5 enteros y 1 decimal) + unidades(6) + lote(5) + consecutivo(10)
                 if ($consecutivo === '') {
                     abort(404);
                 }
-                $peso_c = $this->partesPeso($peso, 3, 3);
+                $peso_c = $this->partesPeso($peso, 5, 1);
                 $cadena = '90'
                     . $this->campoFijo($referencia, 10)
-                    . str_pad($peso_c[0], 3, '0', STR_PAD_LEFT) . str_pad($peso_c[1], 3, '0', STR_PAD_RIGHT)
+                    . str_pad($peso_c[0], 5, '0', STR_PAD_LEFT) . str_pad($peso_c[1], 1, '0', STR_PAD_RIGHT)
                     . $this->campoFijo($unidades, 6)
                     . $this->campoFijo($lote, 5)
                     . $this->campoFijo($consecutivo, 10);
